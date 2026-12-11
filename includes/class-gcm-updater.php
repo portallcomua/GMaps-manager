@@ -50,6 +50,17 @@ class GCM_GitHub_Updater {
         );
     }
 
+    private static function release_package($release) {
+        if (!empty($release['assets']) && is_array($release['assets'])) {
+            foreach ($release['assets'] as $asset) {
+                if (!empty($asset['name']) && 'gmaps-client-manager.zip' === $asset['name'] && !empty($asset['browser_download_url'])) {
+                    return esc_url_raw($asset['browser_download_url']);
+                }
+            }
+        }
+        return !empty($release['zipball_url']) ? esc_url_raw($release['zipball_url']) : '';
+    }
+
     /**
      * Отримання останнього опублікованого GitHub Release.
      */
@@ -118,7 +129,7 @@ class GCM_GitHub_Updater {
             'url' => !empty($release['html_url'])
                 ? esc_url_raw($release['html_url'])
                 : '',
-            'package' => esc_url_raw($release['zipball_url']),
+            'package' => self::release_package($release),
             'published_at' => !empty($release['published_at'])
                 ? sanitize_text_field($release['published_at'])
                 : '',
